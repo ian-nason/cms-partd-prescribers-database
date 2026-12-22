@@ -1,0 +1,93 @@
+repo: Nason/cms-partd-prescribers-database
+file: cms-partd-prescribers.duckdb
+pretty_name: CMS Medicare Part D Prescribers by Provider, CY2013-2024
+license: other
+license_name: us-government-works-cms-notices
+license_link: https://www.usa.gov/government-works
+tags: [medicare, part-d, cms, prescribers, npi, prescription-drugs, opioids, healthcare, public-data, duckdb]
+size_category: 10M<n<100M
+alias: db
+intro: |
+  Complete official public CMS files of the dataset family **"Medicare Part D
+  Prescribers - by Provider"** for all 12 calendar years 2013-2024: 14,636,994
+  prescriber-year rows, one physical table per annual edition
+  (`prescribers_by_provider_2013` ... `_2024`) plus the
+  `prescribers_by_provider` UNION ALL BY NAME view and the `sources` pin table.
+  [Official CMS source](https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider)
+  · [methodology](https://data.cms.gov/sites/default/files/2026-05/MUP_DPR_RY26_20260421_Methodology_508.pdf).
+
+  Grain: one row per **prescriber NPI** (`Prscrbr_NPI`, 10-character TEXT,
+  verified unique in every edition) per calendar-year table, summarizing that
+  prescriber's Medicare Part D prescription drug events (PDEs): total claims,
+  30-day standardized fills, days' supply, gross drug cost and beneficiary
+  counts, with subgroup blocks (age 65+, brand/generic/other, MAPD/PDP,
+  LIS/non-LIS, opioid / long-acting opioid / antibiotic / antipsychotic) and
+  beneficiary demographics and average HCC risk score. All 82 source columns
+  are exact VARCHAR copies of the official CSVs; row provenance `source_year`
+  and `source_dataset_id` (CMS data-api UUID) appended. Gzipped source CSVs
+  and SHA-256 receipts are under `sources/` in this repo; in-database pins
+  (URL, version tag such as RY26_P04_V20, hashes) are in the `sources` table.
+
+  Units: `Tot_Clms` (claims incl. refills), `Tot_30day_Fills` (30-day
+  standardized fills), `Tot_Day_Suply` (days' supply) and `Tot_Benes`
+  (distinct beneficiaries) are different measures - never conflate them.
+  `Tot_Drug_Cst` is **gross** drug cost (ingredient + dispensing fee + sales
+  tax, all payers combined), not net plan spending, not Medicare Trust Fund
+  payments, not prescriber reimbursement.
+quick_start_sql: |
+  SELECT Prscrbr_Type, count(*) AS prescribers,
+         sum(CAST(Tot_Clms AS BIGINT)) AS claims,
+         round(sum(CAST(Tot_Drug_Cst AS DOUBLE))) AS gross_drug_cost_usd
+  FROM db.prescribers_by_provider_2024
+  WHERE Tot_Clms <> ''
+  GROUP BY 1 ORDER BY claims DESC LIMIT 10;
+footer: |
+  ## Coverage
+
+  CY2013-2024, the complete set of annual editions in the official catalog at
+  build time (no CY2025 edition exists yet; CMS adds a year roughly 16-18
+  months after year end). Each year's table is that edition's current official
+  revision - CMS re-issued the 2013-2023 by-provider files in August 2026
+  (paths under `/2026-08/`), and the ingested version tags (e.g. RY21_P04_V20
+  for 2013-2019, RY26_P04_V20 for 2024) and SHA-256 hashes are pinned in the
+  `sources` table. Covers beneficiaries enrolled in Part D (stand-alone PDP
+  and MAPD); prescribers appear only if their NPI was on PDEs submitted that
+  year.
+
+  ## Caveats
+
+  - **Suppression.** Counts of 1-10 are primary-suppressed to blank ('');
+    `*_Sprsn_Flag` = '*' marks primary suppression and '#' marks
+    counter-suppression (the next-lowest subgroup blanked so the suppressed
+    value cannot be recovered). Blanks are never NULL and never zero; do not
+    impute zeros and do not derive suppressed values by subtraction.
+  - **All source columns are VARCHAR.** Cast explicitly for arithmetic
+    (blank <> 0). `Prscrbr_NPI` keeps leading zeros.
+  - **Beneficiary counts are not additive** across rows, years or subgroup
+    blocks (the same beneficiary sees many prescribers).
+  - **Gross cost caveat.** `Tot_Drug_Cst` includes amounts paid by Medicare,
+    plans, beneficiaries and third parties, with no manufacturer rebates/DIR
+    netted out; PDE-derived costs cannot be attributed to Medicare Trust Fund
+    payments at the prescriber level.
+  - **NPI attribution.** Some claims list organizational instead of individual
+    NPIs, and point-of-sale transcription errors can misattribute claims.
+  - Prescriber demographics come from NPPES as of the end of the year after
+    the data year; specialty is `Prscrbr_Type` with provenance in
+    `Prscrbr_Type_Src`.
+
+  ## Related Part D releases (same conventions)
+
+  - [`Nason/cms-partd-geography-drug-database`](https://huggingface.co/datasets/Nason/cms-partd-geography-drug-database)
+    — national/state x drug name summaries CY2013-2024 (unsuppressed national
+    totals; join on `source_year`).
+  - [`Nason/cms-partd-provider-drug-database`](https://huggingface.co/datasets/Nason/cms-partd-provider-drug-database)
+    — prescriber x drug name detail (join on `Prscrbr_NPI` + `source_year`).
+
+  ## License and citation
+
+  CMS public use file: a United States government work (public domain,
+  https://www.usa.gov/government-works); no CMS endorsement implied. This
+  by-provider summary contains no drug names. Cite: Centers for Medicare &
+  Medicaid Services, "Medicare Part D Prescribers - by Provider," data.cms.gov.
+  Build pipeline and documentation:
+  https://github.com/ian-nason/cms-partd-prescribers-database
