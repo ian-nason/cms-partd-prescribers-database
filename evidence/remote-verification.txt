@@ -1,0 +1,16 @@
+Independent anonymous verification at pinned revision 603e20a75deb156315f1bc79d795e86222b308ef
+(attach URL in release-manifest.json; no HF token in environment)
+
+python (uv run --with datapond==0.1.8 --with "duckdb<2.1" -> duckdb 2.0.1), 2026-12-23 UTC:
+  non-underscore base tables: 13 (12 year tables + sources)
+  prescribers_by_provider view: 14,636,994 rows
+  sources: 12 rows, years 2013..2024
+  quick-start spot: most common 2024 prescriber type = Nurse Practitioner (278,577 NPIs)
+
+R (env -i Rscript, duckdb 1.5.5, remote httpfs ATTACH), 2026-12-23 UTC:
+  prescribers_by_provider view: 14,636,994 rows
+  sources: 12 rows, years 2013..2024
+
+Pre-upload reader checks (datapond-build check_readers, in release-manifest.json):
+  python duckdb 1.5.1 OK, R duckdb 1.5.5 OK
+Live card front matter verified post-publish: viewer: false present at the pinned revision.

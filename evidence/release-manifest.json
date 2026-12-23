@@ -1,0 +1,277 @@
+{
+  "attach_file": "cms-partd-prescribers.duckdb",
+  "build": {
+    "built_at": "2026-12-23T09:25:53Z",
+    "command": "build_database.py --workdir /home/inason/datapond-scratch/run-20261222-fable/cms-partd/work/provider --finalize --build-receipt-out evidence/build-receipt.json",
+    "environment": "python 3.12.3, duckdb 1.5.1, Linux x86_64",
+    "git_commit": "166941c5866f295b38d59c1d32a701bffdd89e34"
+  },
+  "coverage": {
+    "data_date_range": "CY2013..CY2024 (12 annual editions)",
+    "last_rebuilt": "2026-12-23"
+  },
+  "dataset_id": "cms-partd-prescribers",
+  "dictionary_file": "DICTIONARY.md",
+  "files": [
+    {
+      "bytes": 2796564480,
+      "name": "cms-partd-prescribers.duckdb",
+      "role": "database",
+      "sha256": "98dcab5c41be3b893ea2a2915e5c9a9956f63e07f89e0fe160e46c9a5b7f3a3b"
+    },
+    {
+      "bytes": 55563,
+      "name": "DICTIONARY.md",
+      "role": "dictionary",
+      "sha256": "8c052bd0b3914fc0b2f958482229411243e9371ebbc6249ac6c3f6770c75b8b5"
+    }
+  ],
+  "hf_repo": "Nason/cms-partd-prescribers-database",
+  "manifest_version": 2,
+  "publication": {
+    "command": "tools/publish.py --db /home/inason/datapond-scratch/run-20261222-fable/cms-partd/work/provider/data/cms-partd-prescribers.duckdb --coverage CY2013..CY2024 (12 annual editions)",
+    "environment": "python 3.12.3, duckdb 1.5.1, Linux x86_64",
+    "git_commit": "5f2212fca07e4853102fc56b3f13518fd71b300b",
+    "published_at": "2026-12-23T12:06:04Z"
+  },
+  "reader_checks": {
+    "python": {
+      "base_tables": 13,
+      "duckdb": "1.5.1",
+      "first_table": "prescribers_by_provider_2013",
+      "first_table_rows": 1049299
+    },
+    "r": {
+      "base_tables": 13,
+      "duckdb": "1.5.5",
+      "first_table": "prescribers_by_provider_2013",
+      "first_table_rows": 1049299,
+      "rscript": "/home/inason/miniconda3/envs/datapond-r/bin/Rscript"
+    }
+  },
+  "rights": {
+    "license": "other",
+    "license_link": "https://www.usa.gov/government-works",
+    "license_name": "us-government-works-cms-notices"
+  },
+  "schema": {
+    "table_rows": {
+      "prescribers_by_provider_2013": 1049299,
+      "prescribers_by_provider_2014": 1072978,
+      "prescribers_by_provider_2015": 1102253,
+      "prescribers_by_provider_2016": 1131550,
+      "prescribers_by_provider_2017": 1162898,
+      "prescribers_by_provider_2018": 1204935,
+      "prescribers_by_provider_2019": 1240595,
+      "prescribers_by_provider_2020": 1255175,
+      "prescribers_by_provider_2021": 1287454,
+      "prescribers_by_provider_2022": 1332309,
+      "prescribers_by_provider_2023": 1380665,
+      "prescribers_by_provider_2024": 1416883,
+      "sources": 12
+    },
+    "tables": 13,
+    "technical_tables_excluded": [
+      "_columns",
+      "_metadata"
+    ],
+    "total_rows": 14637006,
+    "views": [
+      "prescribers_by_provider"
+    ]
+  },
+  "sources": {
+    "data_dictionary": "https://data.cms.gov/resources/medicare-part-d-prescribers-by-provider-data-dictionary",
+    "dataset_family": "CMS Medicare Part D Prescribers - by Provider, CY2013-2024 (12 annual public-use editions; complete official history at freeze time)",
+    "files": [
+      {
+        "api_id": "b220b86f-30f6-4196-ab70-72fc209aae94",
+        "api_id_alias": null,
+        "csv_bytes": 563829008,
+        "csv_sha256": "124f97622c8e59bbd47ed7519593133792cf577f6f1b35b2f30b37ee8ed0ce32",
+        "gzip_bytes": 176785672,
+        "gzip_sha256": "81b3dfbd36484705dd8a2d7c6e434e586cd4a79b2b2ae22e51f09fe8a7a57009",
+        "path_in_repo": "sources/prescribers_by_provider_2013.csv.gz",
+        "retrieved_utc": "2026-12-23T01:56:12Z",
+        "table": "prescribers_by_provider_2013",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/c39345cb-ea6d-4312-a695-8410b45c92ab/mup_dpr_ry21_p04_v20_dy13_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2013
+      },
+      {
+        "api_id": "f342f282-97d5-4c96-bc8a-7e8987c2e379",
+        "api_id_alias": null,
+        "csv_bytes": 579596506,
+        "csv_sha256": "2b6fb83ec5b3985d36f0eb3356ac5372f2d5c56b1869a448f05af167d92c443c",
+        "gzip_bytes": 182006562,
+        "gzip_sha256": "d84230f8e2ed691771e8e51e9952d3393c04662ab3dd90759176baf7ee3f2714",
+        "path_in_repo": "sources/prescribers_by_provider_2014.csv.gz",
+        "retrieved_utc": "2026-12-23T02:07:42Z",
+        "table": "prescribers_by_provider_2014",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/e11a5415-1967-4207-8ae3-329cfe3fedef/mup_dpr_ry21_p04_v20_dy14_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2014
+      },
+      {
+        "api_id": "d3e63361-723e-45ae-a8c5-c4de4ca0152a",
+        "api_id_alias": null,
+        "csv_bytes": 597119098,
+        "csv_sha256": "74397dd9ff59f914e1faaf7997a2b566347cd0e457439fda03f2ce53895927df",
+        "gzip_bytes": 187476115,
+        "gzip_sha256": "89270aae758b80dfb92bc8cb6b20a0d1a61888c69416b4aa736a92e842f79644",
+        "path_in_repo": "sources/prescribers_by_provider_2015.csv.gz",
+        "retrieved_utc": "2026-12-23T02:34:46Z",
+        "table": "prescribers_by_provider_2015",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/a846e593-06fb-4ed5-9b2f-b5a31acfef82/mup_dpr_ry21_p04_v20_dy15_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2015
+      },
+      {
+        "api_id": "5ca8ef44-a61c-496b-b82a-424851316264",
+        "api_id_alias": null,
+        "csv_bytes": 615073458,
+        "csv_sha256": "848aafa891a09d6fbc472aa266841de76a523215385f46c2c85aec9e4dde6d2f",
+        "gzip_bytes": 192981026,
+        "gzip_sha256": "bb771ed52dcf09532c03c213f17d5158dbdd986e7e115d7e9887e16c600be533",
+        "path_in_repo": "sources/prescribers_by_provider_2016.csv.gz",
+        "retrieved_utc": "2026-12-23T02:59:05Z",
+        "table": "prescribers_by_provider_2016",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/e8255bdf-5e85-425c-9e6c-1cc460ccce51/mup_dpr_ry21_p04_v20_dy16_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2016
+      },
+      {
+        "api_id": "1233b56f-b7b2-4ee0-9d9c-94b74b7fdc79",
+        "api_id_alias": null,
+        "csv_bytes": 631867428,
+        "csv_sha256": "90851551a3726ae6fa95ab4589c965cbb564a0323a9a2410a52a6a434a899451",
+        "gzip_bytes": 199074336,
+        "gzip_sha256": "90594dbbcb431340ad2bdf687bd0a2373a4bee8349cefdc25bf491b0e5b5bc22",
+        "path_in_repo": "sources/prescribers_by_provider_2017.csv.gz",
+        "retrieved_utc": "2026-12-23T03:20:46Z",
+        "table": "prescribers_by_provider_2017",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/8a65e4c8-3c6a-48f2-99ba-422987d953af/mup_dpr_ry21_p04_v20_dy17_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2017
+      },
+      {
+        "api_id": "0b4a3f5a-9cc0-4f61-a2a9-34945b85d84b",
+        "api_id_alias": null,
+        "csv_bytes": 652962830,
+        "csv_sha256": "45df94324257e77b3b6e3f68a6b3d5dfe3110af09b21bd1e1dbb59716dfb974a",
+        "gzip_bytes": 204961136,
+        "gzip_sha256": "85a8d08299c42d7b51c47a3fd4b1cf0e489c23adb7fcb23df579fe3b11f12d41",
+        "path_in_repo": "sources/prescribers_by_provider_2018.csv.gz",
+        "retrieved_utc": "2026-12-23T03:53:08Z",
+        "table": "prescribers_by_provider_2018",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/a4b0ff0a-f869-4a51-9dce-59a5b018a609/mup_dpr_ry21_p04_v20_dy18_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2018
+      },
+      {
+        "api_id": "1f0bef67-2dae-460d-ac47-02866bb3a4bb",
+        "api_id_alias": null,
+        "csv_bytes": 671751347,
+        "csv_sha256": "93ab118f8c486471eef978b9ff72a23c4ac89eafcf66a57383142833eee35405",
+        "gzip_bytes": 210470632,
+        "gzip_sha256": "a0f38d6b3cd878c3d000b2f94fc0ed95b018904a718a10c9599886048c8765a4",
+        "path_in_repo": "sources/prescribers_by_provider_2019.csv.gz",
+        "retrieved_utc": "2026-12-23T04:22:16Z",
+        "table": "prescribers_by_provider_2019",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/d4a0a871-5e6a-4180-8d89-82b56ff08175/mup_dpr_ry21_p04_v20_dy19_npi.csv",
+        "version_tag": "RY21_P04_V20",
+        "year": 2019
+      },
+      {
+        "api_id": "265b3d0b-495d-424c-a204-5e3b86e4e6d0",
+        "api_id_alias": null,
+        "csv_bytes": 675822659,
+        "csv_sha256": "46cee933e33cd5b2503f2c8a47bd28b5ca11318f6de1d1d59134bbbd39dc9198",
+        "gzip_bytes": 210787376,
+        "gzip_sha256": "2bfd4becbed1868e5e4ab4e3f311e54bb4067df6c54d53c171e88e332ee22133",
+        "path_in_repo": "sources/prescribers_by_provider_2020.csv.gz",
+        "retrieved_utc": "2026-12-23T04:44:56Z",
+        "table": "prescribers_by_provider_2020",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/0df99eb3-9bfe-46ac-8dd0-c5e700781aae/mup_dpr_ry22_p04_v20_dy20_npi.csv",
+        "version_tag": "RY22_P04_V20",
+        "year": 2020
+      },
+      {
+        "api_id": "838f7a4c-0423-4370-8227-588ce9b94b93",
+        "api_id_alias": null,
+        "csv_bytes": 694392872,
+        "csv_sha256": "9ccbfd11051d8223a3b8273295a4f7f9df7371313c45f79b3ec024d32236ca2c",
+        "gzip_bytes": 216421231,
+        "gzip_sha256": "91c4443b56752fb8bac6e856dcb56892cf9dfa34754f54cd338bf9915cf8f270",
+        "path_in_repo": "sources/prescribers_by_provider_2021.csv.gz",
+        "retrieved_utc": "2026-12-23T05:06:34Z",
+        "table": "prescribers_by_provider_2021",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/a8cb773f-4a79-42de-b7ad-83da254416bf/mup_dpr_ry23_p04_v20_dy21_npi.csv",
+        "version_tag": "RY23_P04_V20",
+        "year": 2021
+      },
+      {
+        "api_id": "adcdaca6-0c9c-485f-af21-1abc16104d6c",
+        "api_id_alias": null,
+        "csv_bytes": 737566989,
+        "csv_sha256": "e2d46a8edcd402216aa7542d1e2ef949381a1a453d8afe52e23589185209c336",
+        "gzip_bytes": 225417372,
+        "gzip_sha256": "b27e28fa8177c0069ce675f9f069d4ea8a8b74989e199ebb97aa2eef9654f06e",
+        "path_in_repo": "sources/prescribers_by_provider_2022.csv.gz",
+        "retrieved_utc": "2026-12-23T05:38:11Z",
+        "table": "prescribers_by_provider_2022",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/0cdbfc0d-257d-4eb0-bcc8-71e5462ec320/mup_dpr_ry24_p04_v20_dy22_npi.csv",
+        "version_tag": "RY24_P04_V20",
+        "year": 2022
+      },
+      {
+        "api_id": "42888afe-3b85-4a61-a4ee-091f00bd62bc",
+        "api_id_alias": null,
+        "csv_bytes": 761185821,
+        "csv_sha256": "77131e6d82b4c6ed913d9f1eb2c030e196b68dfc4478629c3675386b2f5c4b37",
+        "gzip_bytes": 233966145,
+        "gzip_sha256": "1e83bfabe81e6f8b3ad70d89725b6625078ec26f7becfcc692ad2bb580b8f96a",
+        "path_in_repo": "sources/prescribers_by_provider_2023.csv.gz",
+        "retrieved_utc": "2026-12-23T06:15:25Z",
+        "table": "prescribers_by_provider_2023",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/7f74c86e-ca81-4255-8951-3275c4361241/mup_dpr_ry25_p04_v20_dy23_npi.csv",
+        "version_tag": "RY25_P04_V20",
+        "year": 2023
+      },
+      {
+        "api_id": "14d8e8a9-7e9b-4370-a044-bf97c46b4b44",
+        "api_id_alias": "2d38b6fd-f7a9-4edd-98f6-06ae3b4d1b8c",
+        "csv_bytes": 786130236,
+        "csv_sha256": "5fbaf1a24f5c54bfd61719f7910fe6cc31cefc388ba9e3159d611f1810e30166",
+        "gzip_bytes": 241999540,
+        "gzip_sha256": "1b1bff2e818e12fbb10312c424ad338370965848ce74ebb65265f876b4868b2e",
+        "path_in_repo": "sources/prescribers_by_provider_2024.csv.gz",
+        "retrieved_utc": "2026-12-23T01:46:41Z",
+        "table": "prescribers_by_provider_2024",
+        "url": "https://data.cms.gov/sites/default/files/2026-08/373e45e5-33ec-452c-9302-a4bdbc203459/mup_dpr_ry26_p04_v20_dy24_npi.csv",
+        "version_tag": "RY26_P04_V20",
+        "year": 2024
+      }
+    ],
+    "methodology": "https://data.cms.gov/sites/default/files/2026-05/MUP_DPR_RY26_20260421_Methodology_508.pdf",
+    "note": "Raw CSVs were hashed, fully validated cell-for-cell against the loaded tables, gzipped to sources/<table>.csv.gz and then deleted; the SHA-256 of every raw CSV and of every gzip is in sources/<table>.json and in the in-database sources table.",
+    "raw_csvs_retained": false
+  },
+  "verified": {
+    "data_revision": "37395f3838418a0b7700eccbadebe5312da6e446",
+    "methods": {
+      "DICTIONARY.md": "git-blob-sha1",
+      "README.md": "git-blob-sha1",
+      "cms-partd-prescribers.duckdb": "lfs-sha256",
+      "release-manifest.json": "git-blob-sha1"
+    },
+    "revision": "603e20a75deb156315f1bc79d795e86222b308ef",
+    "urls": {
+      "DICTIONARY.md": "https://huggingface.co/datasets/Nason/cms-partd-prescribers-database/resolve/603e20a75deb156315f1bc79d795e86222b308ef/DICTIONARY.md",
+      "README.md": "https://huggingface.co/datasets/Nason/cms-partd-prescribers-database/resolve/603e20a75deb156315f1bc79d795e86222b308ef/README.md",
+      "cms-partd-prescribers.duckdb": "https://huggingface.co/datasets/Nason/cms-partd-prescribers-database/resolve/603e20a75deb156315f1bc79d795e86222b308ef/cms-partd-prescribers.duckdb",
+      "release-manifest.json": "https://huggingface.co/datasets/Nason/cms-partd-prescribers-database/resolve/603e20a75deb156315f1bc79d795e86222b308ef/release-manifest.json"
+    },
+    "verified_at": "2026-12-23T13:52:58Z"
+  }
+}
