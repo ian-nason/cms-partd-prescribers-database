@@ -139,6 +139,16 @@ def _download_once(item: dict, raw_dir: Path, log) -> tuple[Path, dict]:
     if part.exists():
         raise SystemExit(f"{part}: retained partial download needs inspection")
     pinned = item.get("bytes")
+    if pinned and target.exists() and target.stat().st_size == pinned:
+        # a prior attempt completed the download but failed a later gate;
+        # reuse the complete pinned-size file (sha256 recomputed fresh)
+        started = utcnow()
+        digest = sha256_file(target)
+        log(f"reusing complete prior download {target.name}: {pinned} bytes "
+            f"sha256={digest[:16]}…")
+        return target, {"url": item["url"], "bytes": pinned, "sha256": digest,
+                        "retrieved_utc": started, "completed_utc": utcnow(),
+                        "bytes_were_pinned": True, "reused_prior_download": True}
     cap = pinned if pinned else item.get("max_bytes", 1 << 31)
     h = hashlib.sha256()
     n = 0
@@ -218,14 +228,31 @@ def ingest_edition(con, plan: dict, item: dict, csv_path: Path,
     if n != item["rows"]:
         raise SystemExit(f"{table}: loaded {n} rows != plan/API {item['rows']}")
 
+    # Frozen API sample rows must exist. The data-api normalizes numeric text
+    # (CSV "43.0" / "255.88000000000002" -> API "43" / "255.88"), so numeric
+    # cells match by value (tiny relative tolerance for float-repr artifacts);
+    # blanks and non-numeric cells still match exactly. The cell-level
+    # integrity gate is the independent full-scan EXCEPT ALL below, not this.
     cols = [r[0] for r in con.execute(f"DESCRIBE {quote(table)}").fetchall()]
     for sample in item.get("samples", []):
         shared = [k for k in sample if k in cols]
         assert shared, "API sample has no shared columns"
-        where = " AND ".join(f"{quote(k)} IS NOT DISTINCT FROM ?" for k in shared)
+        preds, params = [], []
+        for k in shared:
+            v = "" if sample[k] is None else str(sample[k])
+            qk = quote(k)
+            if v == "":
+                preds.append(f"{qk} = ''")
+            else:
+                preds.append(
+                    f"({qk} = ? OR (TRY_CAST({qk} AS DOUBLE) IS NOT NULL AND "
+                    f"TRY_CAST(? AS DOUBLE) IS NOT NULL AND "
+                    f"abs(TRY_CAST({qk} AS DOUBLE) - TRY_CAST(? AS DOUBLE)) <= "
+                    f"1e-9 * greatest(1.0, abs(TRY_CAST(? AS DOUBLE)))))")
+                params += [v, v, v, v]
         found = con.execute(
-            f"SELECT 1 FROM {quote(table)} WHERE {where} LIMIT 1",
-            ["" if sample[k] is None else str(sample[k]) for k in shared]).fetchone()
+            f"SELECT 1 FROM {quote(table)} WHERE {' AND '.join(preds)} LIMIT 1",
+            params).fetchone()
         if not found:
             raise SystemExit(f"{table}: frozen API sample row not found exactly")
 

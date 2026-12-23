@@ -63,12 +63,13 @@ class _FakeResp:
 @pytest.fixture
 def fixture_csv(tmp_path):
     p = tmp_path / "t.csv"
-    # blanks (suppression), an embedded comma, a quoted quote, leading zeros
+    # blanks (suppression), an embedded comma, a quoted quote, leading zeros,
+    # raw float text as CMS writes it ("15.0", "255.88000000000002")
     p.write_text(
-        'Prscrbr_NPI,Name,Tot_Clms,Tot_Benes,GE65_Sprsn_Flag\n'
-        '0003000001,"Smith, Jr.",15,,*\n'
-        '0003000002,"He said ""hi""",22,13,\n'
-        '0003000003,X,11,,#\n',
+        'Prscrbr_NPI,Name,Tot_Clms,Tot_Benes,GE65_Sprsn_Flag,Tot_Drug_Cst\n'
+        '0003000001,"Smith, Jr.",15.0,,*,255.88000000000002\n'
+        '0003000002,"He said ""hi""",22,13,,10.5\n'
+        '0003000003,X,11,,#,0.0\n',
         encoding="utf-8")
     return p
 
@@ -81,7 +82,9 @@ def _ingest(tmp_path, fixture_csv, monkeypatch, grain, grain_required, rows=3,
             "url": "https://example.invalid/t.csv",
             "samples": samples if samples is not None else
             [{"Prscrbr_NPI": "0003000001", "Tot_Benes": "",
-              "GE65_Sprsn_Flag": "*"}]}
+              "GE65_Sprsn_Flag": "*",
+              # API-normalized numerics must match the raw CSV float text
+              "Tot_Clms": "15", "Tot_Drug_Cst": "255.88"}]}
     monkeypatch.setattr(bd.requests, "get",
                         lambda *a, **k: _FakeResp({"total_rows": rows, "found_rows": rows}))
     con = bd.connect_db(tmp_path / "t.duckdb", tmp_path)
