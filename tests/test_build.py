@@ -235,9 +235,9 @@ def test_utf8_clean_replaces_only_invalid(tmp_path):
     path, info = bd.validate_or_clean_utf8_gzip(src, cleaned, lambda m: None)
     assert path == cleaned
     assert info["invalid_utf8_lines"] == [2]
-    assert info["utf8_replacements"] == 2        # \xe3 and \x9c -> two U+FFFD
+    assert info["utf8_replacements"] == 1        # one maximal invalid sequence
     got = _gz.decompress(cleaned.read_bytes()).decode("utf-8")
-    assert "Mayag\ufffd\ufffdez" in got
+    assert "Mayag\ufffdez" in got
     assert "Concepci\ufffdn" in got              # pre-baked FFFD untouched
     # a fully valid file is used as-is
     ok = tmp_path / "ok.csv.gz"
