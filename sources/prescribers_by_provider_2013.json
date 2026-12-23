@@ -1,0 +1,10 @@
+{
+ "url": "https://data.cms.gov/sites/default/files/2026-08/c39345cb-ea6d-4312-a695-8410b45c92ab/mup_dpr_ry21_p04_v20_dy13_npi.csv",
+ "bytes": 563829008,
+ "sha256": "124f97622c8e59bbd47ed7519593133792cf577f6f1b35b2f30b37ee8ed0ce32",
+ "retrieved_utc": "2026-12-23T01:56:12Z",
+ "completed_utc": "2026-12-23T01:56:50Z",
+ "bytes_were_pinned": true,
+ "gzip_sha256": "81b3dfbd36484705dd8a2d7c6e434e586cd4a79b2b2ae22e51f09fe8a7a57009",
+ "gzip_bytes": 176785672
+}

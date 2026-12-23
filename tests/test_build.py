@@ -164,3 +164,58 @@ def test_sample_gate_catches_mismatch(tmp_path, fixture_csv, monkeypatch):
                                "bytes_were_pinned": True}, lambda m: None)
     finally:
         con.close()
+
+
+def test_gzip_direct_ingest(tmp_path, monkeypatch):
+    """gzip_direct mode: ingest straight from the .csv.gz; blanks preserved."""
+    import gzip as _gz
+    raw = ('Prscrbr_NPI,Brnd_Name,Tot_Clms,Tot_Benes\n'
+           '0003000001,DrugA,15.0,\n'
+           '0003000002,DrugB,22,13\n')
+    p = tmp_path / "t.csv.gz"
+    with open(p, "wb") as out:
+        g = _gz.GzipFile(filename="", mode="wb", fileobj=out, mtime=0)
+        g.write(raw.encode()); g.close()
+    plan = _mini_plan(["Prscrbr_NPI", "Brnd_Name"], True, None)
+    item = {"table": "t_2024", "year": 2024, "version_tag": "RY26_P04_V10",
+            "api_id": "x" * 36, "api_id_alias": None, "title": "t", "rows": 2,
+            "url": "u", "samples": [{"Prscrbr_NPI": "0003000001",
+                                     "Tot_Clms": "15", "Tot_Benes": ""}]}
+    monkeypatch.setattr(bd.requests, "get",
+                        lambda *a, **k: _FakeResp({"total_rows": 2}))
+    con = bd.connect_db(tmp_path / "t.duckdb", tmp_path)
+    try:
+        ev = bd.ingest_edition(con, plan, item, p,
+                               {"sha256": "s", "bytes": len(raw), "gzip_sha256": "g",
+                                "gzip_bytes": p.stat().st_size, "retrieved_utc": "t",
+                                "bytes_were_pinned": True}, lambda m: None)
+        assert ev["rows"] == 2 and ev["candidate_key_unique"] is True
+        assert con.execute("SELECT Tot_Benes FROM t_2024 WHERE Brnd_Name='DrugA'")\
+                  .fetchone()[0] == ""
+    finally:
+        con.close()
+
+
+def test_download_to_gzip_reuses_verified_archive(tmp_path):
+    import gzip as _gz
+    raw = b"a,b\n1,2\n"
+    sources = tmp_path / "sources"; sources.mkdir()
+    rawdir = tmp_path / "raw"; rawdir.mkdir()
+    gzp = sources / "t_2024.csv.gz"
+    with open(gzp, "wb") as out:
+        g = _gz.GzipFile(filename="", mode="wb", fileobj=out, mtime=0)
+        g.write(raw); g.close()
+    item = {"table": "t_2024", "url": "u", "bytes": len(raw)}
+    path, receipt = bd.download_to_gzip(item, rawdir, sources, lambda m: None)
+    assert path == gzp and receipt["reused_prior_download"] is True
+    assert receipt["bytes"] == len(raw)
+    import hashlib as _h
+    assert receipt["sha256"] == _h.sha256(raw).hexdigest()
+    # a wrong-size prior archive is discarded, then download would be needed
+    item2 = {"table": "t_2024", "url": "u", "bytes": len(raw) + 1}
+    try:
+        bd.download_to_gzip(item2, rawdir, sources, lambda m: None, attempts=1)
+        raise AssertionError("should have tried to download and failed")
+    except Exception:
+        pass
+    assert not gzp.exists()

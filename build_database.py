@@ -177,6 +177,106 @@ def _download_once(item: dict, raw_dir: Path, log) -> tuple[Path, dict]:
     return target, receipt
 
 
+def download_to_gzip(item: dict, raw_dir: Path, sources_dir: Path, log,
+                     attempts: int = 4) -> tuple[Path, dict]:
+    """gzip_direct mode (plan flag): the HTTP body is hashed and byte-counted
+    raw but written straight into the deterministic gzip archive, so the raw
+    CSV never exists on disk and the transient footprint is the gzip + the
+    growing database only. A finished archive (from a prior attempt) under
+    sources/ or the workdir is reused after decompress-verifying the pinned
+    raw byte count and recomputing the raw sha256."""
+    gz_work = raw_dir / (item["table"] + ".csv.gz")
+    pinned = item.get("bytes")
+    for prior in (sources_dir / (item["table"] + ".csv.gz"), gz_work):
+        if prior.exists():
+            h = hashlib.sha256()
+            n = 0
+            started = utcnow()
+            try:
+                with gzip.open(prior, "rb") as fh:
+                    for block in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(block)
+                        n += len(block)
+            except OSError as exc:
+                log(f"prior archive {prior} unreadable ({exc}); discarding")
+                prior.unlink(missing_ok=True)
+                continue
+            if pinned and n != pinned:
+                log(f"prior archive {prior} holds {n} raw bytes != pinned {pinned}; discarding")
+                prior.unlink(missing_ok=True)
+                continue
+            receipt = {"url": item["url"], "bytes": n, "sha256": h.hexdigest(),
+                       "retrieved_utc": started, "completed_utc": utcnow(),
+                       "bytes_were_pinned": bool(pinned),
+                       "reused_prior_download": True, "gzip_direct": True}
+            gzh = hashlib.sha256()
+            gzn = 0
+            with open(prior, "rb") as fh:
+                for block in iter(lambda: fh.read(1 << 20), b""):
+                    gzh.update(block)
+                    gzn += len(block)
+            receipt.update({"gzip_sha256": gzh.hexdigest(), "gzip_bytes": gzn})
+            log(f"reusing prior archive {prior.name}: raw {n} bytes "
+                f"sha256={receipt['sha256'][:16]}…")
+            return prior, receipt
+    part = raw_dir / (item["table"] + ".csv.gz.partial")
+    for i in range(1, attempts + 1):
+        part.unlink(missing_ok=True)
+        try:
+            cap = pinned if pinned else item.get("max_bytes", 1 << 33)
+            h = hashlib.sha256()
+            n = 0
+            started = utcnow()
+            with requests.get(item["url"], stream=True, timeout=(15, 120),
+                              headers={"Accept-Encoding": "identity"}) as r:
+                r.raise_for_status()
+                with part.open("xb") as out:
+                    gz = gzip.GzipFile(filename="", mode="wb", fileobj=out, mtime=0)
+                    for block in r.iter_content(1 << 20):
+                        n += len(block)
+                        if n > cap:
+                            raise SystemExit(f"{item['table']}: source larger than "
+                                             f"{cap} bytes — upstream drift, stopping")
+                        if shutil.disk_usage(raw_dir).free < RESERVE_BYTES + len(block):
+                            raise SystemExit("disk reserve would be breached; stopping")
+                        gz.write(block)
+                        h.update(block)
+                    gz.close()
+            if pinned and n != pinned:
+                raise SystemExit(f"{item['table']}: downloaded {n} bytes != pinned {pinned}")
+            part.rename(gz_work)
+            gzh = hashlib.sha256()
+            gzn = 0
+            with open(gz_work, "rb") as fh:
+                for block in iter(lambda: fh.read(1 << 20), b""):
+                    gzh.update(block)
+                    gzn += len(block)
+            receipt = {"url": item["url"], "bytes": n, "sha256": h.hexdigest(),
+                       "retrieved_utc": started, "completed_utc": utcnow(),
+                       "bytes_were_pinned": bool(pinned), "gzip_direct": True,
+                       "gzip_sha256": gzh.hexdigest(), "gzip_bytes": gzn}
+            log(f"downloaded+gzipped {item['table']}: raw {n} bytes "
+                f"sha256={receipt['sha256'][:16]}… gz {gzn} bytes")
+            return gz_work, receipt
+        except requests.exceptions.HTTPError as exc:
+            part.unlink(missing_ok=True)
+            if exc.response is not None and exc.response.status_code == 403:
+                raise SystemExit(f"{item['table']}: HTTP 403 from the source — stopping "
+                                 f"per run rules (report, do not retry)")
+            if i == attempts:
+                raise
+            log(f"download attempt {i}/{attempts} failed ({exc}); retrying in 60s")
+            time.sleep(60)
+        except (requests.exceptions.RequestException, OSError) as exc:
+            part.unlink(missing_ok=True)
+            if i == attempts:
+                raise
+            log(f"download attempt {i}/{attempts} failed ({type(exc).__name__}: {exc}); "
+                f"retrying in 60s")
+            time.sleep(60)
+    raise AssertionError("unreachable")
+
+
 def gzip_archive(csv_path: Path, gz_path: Path) -> dict:
     h = hashlib.sha256()
     n = 0
@@ -193,6 +293,11 @@ def gzip_archive(csv_path: Path, gz_path: Path) -> dict:
 
 
 def csv_header(path: Path) -> list[str]:
+    if path.name.endswith(".gz"):
+        import io
+        with gzip.open(path, "rb") as raw:
+            fh = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+            return next(csv.reader(fh))
     with open(path, encoding="utf-8-sig", newline="") as fh:
         return next(csv.reader(fh))
 
@@ -458,15 +563,24 @@ def main() -> int:
                 continue
             log(f"=== {item['table']} ===")
             require_memory(log)
-            csv_path, receipt = download(item, raw_dir, log)
-            gz = gzip_archive(csv_path, sources_dir / (item["table"] + ".csv.gz"))
-            receipt.update(gz)
+            if plan.get("gzip_direct"):
+                csv_path, receipt = download_to_gzip(item, raw_dir, sources_dir, log)
+            else:
+                csv_path, receipt = download(item, raw_dir, log)
+                receipt.update(gzip_archive(csv_path, sources_dir / (item["table"] + ".csv.gz")))
             require_memory(log)
             ev = ingest_edition(con, plan, item, csv_path, receipt, log)
             (sources_dir / (item["table"] + ".json")).write_text(json.dumps(receipt, indent=1))
             (evidence_dir / f"edition-{year}.json").write_text(json.dumps(ev, indent=1))
-            csv_path.unlink()   # raw not retained; gzip + hashes are the evidence
-            log(f"  raw CSV deleted; gzip retained ({gz['gzip_bytes']} bytes)")
+            if plan.get("gzip_direct"):
+                final_gz = sources_dir / (item["table"] + ".csv.gz")
+                if csv_path != final_gz:
+                    shutil.move(str(csv_path), final_gz)
+                log(f"  raw CSV never materialized; gzip retained "
+                    f"({receipt['gzip_bytes']} bytes) under sources/")
+            else:
+                csv_path.unlink()   # raw not retained; gzip + hashes are the evidence
+                log(f"  raw CSV deleted; gzip retained ({receipt['gzip_bytes']} bytes)")
 
         if a.finalize:
             require_memory(log)

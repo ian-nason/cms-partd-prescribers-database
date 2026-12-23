@@ -22,7 +22,7 @@ intro: |
   30-day standardized fills, days' supply, gross drug cost and beneficiary
   counts, with subgroup blocks (age 65+, brand/generic/other, MAPD/PDP,
   LIS/non-LIS, opioid / long-acting opioid / antibiotic / antipsychotic) and
-  beneficiary demographics and average HCC risk score. All 82 source columns
+  beneficiary demographics and average HCC risk score. All 84 source columns
   are exact VARCHAR copies of the official CSVs; row provenance `source_year`
   and `source_dataset_id` (CMS data-api UUID) appended. Gzipped source CSVs
   and SHA-256 receipts are under `sources/` in this repo; in-database pins
