@@ -1,0 +1,341 @@
+{
+ "explanation": "Geography national rows are CMS aggregates over ALL PDEs and serve as the year controls. The by-provider summary should track them closely but not exactly: cells of 1-10 are suppressed to blank in both files (blank cells are counted here, never valued, so sums understate by the suppressed amounts) and the files are aggregated independently by CMS. The provider-drug detail file is REDACTED by construction (prescribers <11 total claims and prescriber-drug cells <11 claims excluded), so its coverage ratios are expected to sit below 1 and MUST NOT be forced to reconcile. No suppressed value is derived by subtraction here or anywhere.",
+ "years": [
+  {
+   "year": 2013,
+   "provider_summary": {
+    "rows": 1049299,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1367849726,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 103585499500.25
+   },
+   "geography_national": {
+    "rows": 3447,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1368963817,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 103669474273.09
+   },
+   "provider_drug_detail": {
+    "rows": 23645873,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1188033578,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 80914974165.77
+   },
+   "provider_vs_geo_clms_ratio": 0.999186,
+   "provider_vs_geo_cost_ratio": 0.99919,
+   "detail_vs_geo_clms_coverage": 0.867834,
+   "detail_vs_geo_cost_coverage": 0.780509
+  },
+  {
+   "year": 2014,
+   "provider_summary": {
+    "rows": 1072978,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1413986605,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 121347664362.95
+   },
+   "geography_national": {
+    "rows": 3362,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1415059797,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 121437445163.28
+   },
+   "provider_drug_detail": {
+    "rows": 24120618,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1229266672,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 94210707667.37
+   },
+   "provider_vs_geo_clms_ratio": 0.999242,
+   "provider_vs_geo_cost_ratio": 0.999261,
+   "detail_vs_geo_clms_coverage": 0.868703,
+   "detail_vs_geo_cost_coverage": 0.775796
+  },
+  {
+   "year": 2015,
+   "provider_summary": {
+    "rows": 1102253,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1447087350,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 137246885160.55
+   },
+   "geography_national": {
+    "rows": 3395,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1448156479,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 137346179153.75
+   },
+   "provider_drug_detail": {
+    "rows": 24524894,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1258718585,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 105554619878.09
+   },
+   "provider_vs_geo_clms_ratio": 0.999262,
+   "provider_vs_geo_cost_ratio": 0.999277,
+   "detail_vs_geo_clms_coverage": 0.869187,
+   "detail_vs_geo_cost_coverage": 0.76853
+  },
+  {
+   "year": 2016,
+   "provider_summary": {
+    "rows": 1131550,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1480972766,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 146030046181.01
+   },
+   "geography_national": {
+    "rows": 3393,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1482050210,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 146129218304.1
+   },
+   "provider_drug_detail": {
+    "rows": 24964300,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1288529871,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 110836556735.12
+   },
+   "provider_vs_geo_clms_ratio": 0.999273,
+   "provider_vs_geo_cost_ratio": 0.999321,
+   "detail_vs_geo_clms_coverage": 0.869424,
+   "detail_vs_geo_cost_coverage": 0.758483
+  },
+  {
+   "year": 2017,
+   "provider_summary": {
+    "rows": 1162898,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1494307008,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 154694234941.77
+   },
+   "geography_national": {
+    "rows": 3425,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1495393915,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 154794697578.96
+   },
+   "provider_drug_detail": {
+    "rows": 25209130,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1296301995,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 116113876018.97
+   },
+   "provider_vs_geo_clms_ratio": 0.999273,
+   "provider_vs_geo_cost_ratio": 0.999351,
+   "detail_vs_geo_clms_coverage": 0.866863,
+   "detail_vs_geo_cost_coverage": 0.750115
+  },
+  {
+   "year": 2018,
+   "provider_summary": {
+    "rows": 1204935,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1499524721,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 168001491931.03
+   },
+   "geography_national": {
+    "rows": 3481,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1500615588,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 168105386482.25
+   },
+   "provider_drug_detail": {
+    "rows": 25311600,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1297466474,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 125832797051.18
+   },
+   "provider_vs_geo_clms_ratio": 0.999273,
+   "provider_vs_geo_cost_ratio": 0.999382,
+   "detail_vs_geo_clms_coverage": 0.864623,
+   "detail_vs_geo_cost_coverage": 0.748535
+  },
+  {
+   "year": 2019,
+   "provider_summary": {
+    "rows": 1240595,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1502024872,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 183046972848.03
+   },
+   "geography_national": {
+    "rows": 3544,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1503132498,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 183156253202.66
+   },
+   "provider_drug_detail": {
+    "rows": 25401870,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1294902607,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 137025088396.64
+   },
+   "provider_vs_geo_clms_ratio": 0.999263,
+   "provider_vs_geo_cost_ratio": 0.999403,
+   "detail_vs_geo_clms_coverage": 0.861469,
+   "detail_vs_geo_cost_coverage": 0.748132
+  },
+  {
+   "year": 2020,
+   "provider_summary": {
+    "rows": 1255175,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1496175155,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 198506968316.37
+   },
+   "geography_national": {
+    "rows": 3582,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1497338321,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 198626037405.74
+   },
+   "provider_drug_detail": {
+    "rows": 25209729,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1291675282,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 150776691854.88
+   },
+   "provider_vs_geo_clms_ratio": 0.999223,
+   "provider_vs_geo_cost_ratio": 0.999401,
+   "detail_vs_geo_clms_coverage": 0.862648,
+   "detail_vs_geo_cost_coverage": 0.759098
+  },
+  {
+   "year": 2021,
+   "provider_summary": {
+    "rows": 1287454,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1498820252,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 215517240338.29
+   },
+   "geography_national": {
+    "rows": 3567,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1500037987,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 215648089621.77
+   },
+   "provider_drug_detail": {
+    "rows": 25231862,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1291283853,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 164225982254.35
+   },
+   "provider_vs_geo_clms_ratio": 0.999188,
+   "provider_vs_geo_cost_ratio": 0.999393,
+   "detail_vs_geo_clms_coverage": 0.860834,
+   "detail_vs_geo_cost_coverage": 0.761546
+  },
+  {
+   "year": 2022,
+   "provider_summary": {
+    "rows": 1332309,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1542626610,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 240220468449.49
+   },
+   "geography_national": {
+    "rows": 3584,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1543886604,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 240365883168.89
+   },
+   "provider_drug_detail": {
+    "rows": 25869521,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1327726106,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 183158961883.13
+   },
+   "provider_vs_geo_clms_ratio": 0.999184,
+   "provider_vs_geo_cost_ratio": 0.999395,
+   "detail_vs_geo_clms_coverage": 0.859989,
+   "detail_vs_geo_cost_coverage": 0.762001
+  },
+  {
+   "year": 2023,
+   "provider_summary": {
+    "rows": 1380665,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1615685370,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 275647552066.21
+   },
+   "geography_national": {
+    "rows": 3607,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1616932462,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 275803243232.31
+   },
+   "provider_drug_detail": {
+    "rows": 26794878,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1393568104,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 212689454816.12
+   },
+   "provider_vs_geo_clms_ratio": 0.999229,
+   "provider_vs_geo_cost_ratio": 0.999435,
+   "detail_vs_geo_clms_coverage": 0.861859,
+   "detail_vs_geo_cost_coverage": 0.771164
+  },
+  {
+   "year": 2024,
+   "provider_summary": {
+    "rows": 1416883,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1709828271,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 288418280333.01
+   },
+   "geography_national": {
+    "rows": 3632,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1711071471,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 288569675757.15
+   },
+   "provider_drug_detail": {
+    "rows": 28023892,
+    "tot_clms_blank_cells": 0,
+    "tot_clms": 1479628807,
+    "tot_drug_cst_blank_cells": 0,
+    "tot_drug_cst": 226740902130.58
+   },
+   "provider_vs_geo_clms_ratio": 0.999273,
+   "provider_vs_geo_cost_ratio": 0.999475,
+   "detail_vs_geo_clms_coverage": 0.864738,
+   "detail_vs_geo_cost_coverage": 0.785741
+  }
+ ]
+}
