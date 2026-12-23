@@ -1,0 +1,6 @@
+{
+ "git_commit": "166941c5866f295b38d59c1d32a701bffdd89e34",
+ "command": "build_database.py --workdir /home/inason/datapond-scratch/run-20261222-fable/cms-partd/work/provider --finalize --build-receipt-out evidence/build-receipt.json",
+ "environment": "python 3.12.3, duckdb 1.5.1, Linux x86_64",
+ "built_at": "2026-12-23T09:25:53Z"
+}

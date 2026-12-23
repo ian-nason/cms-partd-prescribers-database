@@ -277,6 +277,46 @@ def download_to_gzip(item: dict, raw_dir: Path, sources_dir: Path, log,
     raise AssertionError("unreachable")
 
 
+def validate_or_clean_utf8_gzip(gz_path: Path, cleaned_path: Path, log) -> tuple[Path, dict]:
+    """Scan a gzip'd CSV for invalid UTF-8. If every line decodes, use it as
+    is. Otherwise write a cleaned deterministic gzip in which ONLY the invalid
+    byte sequences are replaced by U+FFFD (exactly what CMS itself shipped in
+    other rows of the same files), and record every affected line number and
+    the replacement count. The original archive (original bytes) is what gets
+    published under sources/; nothing is dropped or reordered."""
+    invalid_lines: list[int] = []
+    replacements = 0
+    with gzip.open(gz_path, "rb") as fh:
+        for i, line in enumerate(fh):
+            if not any(b > 127 for b in line):
+                continue
+            try:
+                line.decode("utf-8")
+            except UnicodeDecodeError:
+                invalid_lines.append(i + 1)
+    if not invalid_lines:
+        return gz_path, {"valid_utf8": True, "invalid_utf8_lines": [],
+                         "utf8_replacements": 0, "ingested_from": "original archive"}
+    log(f"{gz_path.name}: {len(invalid_lines)} line(s) with invalid UTF-8 "
+        f"(lines {invalid_lines[:20]}{'…' if len(invalid_lines) > 20 else ''}); "
+        f"writing cleaned copy with U+FFFD for the invalid sequences only")
+    with gzip.open(gz_path, "rb") as src, open(cleaned_path, "wb") as rawout:
+        out = gzip.GzipFile(filename="", mode="wb", fileobj=rawout, mtime=0)
+        for line in src:
+            try:
+                line.decode("utf-8")
+                out.write(line)
+            except UnicodeDecodeError:
+                fixed = line.decode("utf-8", "replace")
+                pre_fffd = line.count(b"\xef\xbf\xbd")
+                replacements += fixed.count("\ufffd") - pre_fffd
+                out.write(fixed.encode("utf-8"))
+        out.close()
+    return cleaned_path, {"valid_utf8": False, "invalid_utf8_lines": invalid_lines,
+                          "utf8_replacements": replacements,
+                          "ingested_from": "utf8-cleaned copy (original archive published)"}
+
+
 def gzip_archive(csv_path: Path, gz_path: Path) -> dict:
     h = hashlib.sha256()
     n = 0
@@ -564,19 +604,27 @@ def main() -> int:
             log(f"=== {item['table']} ===")
             require_memory(log)
             if plan.get("gzip_direct"):
-                csv_path, receipt = download_to_gzip(item, raw_dir, sources_dir, log)
+                gz_path, receipt = download_to_gzip(item, raw_dir, sources_dir, log)
+                cleaned = raw_dir / (item["table"] + ".cleaned.csv.gz")
+                csv_path, utf8 = validate_or_clean_utf8_gzip(gz_path, cleaned, log)
+                receipt["utf8"] = utf8
             else:
                 csv_path, receipt = download(item, raw_dir, log)
                 receipt.update(gzip_archive(csv_path, sources_dir / (item["table"] + ".csv.gz")))
+                gz_path = None
             require_memory(log)
             ev = ingest_edition(con, plan, item, csv_path, receipt, log)
+            if receipt.get("utf8"):
+                ev["utf8"] = receipt["utf8"]
             (sources_dir / (item["table"] + ".json")).write_text(json.dumps(receipt, indent=1))
             (evidence_dir / f"edition-{year}.json").write_text(json.dumps(ev, indent=1))
             if plan.get("gzip_direct"):
                 final_gz = sources_dir / (item["table"] + ".csv.gz")
-                if csv_path != final_gz:
-                    shutil.move(str(csv_path), final_gz)
-                log(f"  raw CSV never materialized; gzip retained "
+                if gz_path != final_gz:
+                    shutil.move(str(gz_path), final_gz)   # ORIGINAL bytes published
+                if csv_path != gz_path:
+                    csv_path.unlink()                     # cleaned copy is derivable
+                log(f"  raw CSV never materialized; original gzip retained "
                     f"({receipt['gzip_bytes']} bytes) under sources/")
             else:
                 csv_path.unlink()   # raw not retained; gzip + hashes are the evidence

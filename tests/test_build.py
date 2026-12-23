@@ -219,3 +219,30 @@ def test_download_to_gzip_reuses_verified_archive(tmp_path):
     except Exception:
         pass
     assert not gzp.exists()
+
+
+def test_utf8_clean_replaces_only_invalid(tmp_path):
+    import gzip as _gz
+    # line 2 has an invalid sequence; line 3 has CMS's own pre-baked U+FFFD
+    raw = (b"a,b\n"
+           b"1,Mayag\xe3\x9cez\n"
+           b"2,Concepci\xef\xbf\xbdn\n")
+    src = tmp_path / "s.csv.gz"
+    with open(src, "wb") as out:
+        g = _gz.GzipFile(filename="", mode="wb", fileobj=out, mtime=0)
+        g.write(raw); g.close()
+    cleaned = tmp_path / "c.csv.gz"
+    path, info = bd.validate_or_clean_utf8_gzip(src, cleaned, lambda m: None)
+    assert path == cleaned
+    assert info["invalid_utf8_lines"] == [2]
+    assert info["utf8_replacements"] == 2        # \xe3 and \x9c -> two U+FFFD
+    got = _gz.decompress(cleaned.read_bytes()).decode("utf-8")
+    assert "Mayag\ufffd\ufffdez" in got
+    assert "Concepci\ufffdn" in got              # pre-baked FFFD untouched
+    # a fully valid file is used as-is
+    ok = tmp_path / "ok.csv.gz"
+    with open(ok, "wb") as out:
+        g = _gz.GzipFile(filename="", mode="wb", fileobj=out, mtime=0)
+        g.write(b"a,b\n1,x\n"); g.close()
+    path2, info2 = bd.validate_or_clean_utf8_gzip(ok, tmp_path / "no.csv.gz", lambda m: None)
+    assert path2 == ok and info2["valid_utf8"] is True

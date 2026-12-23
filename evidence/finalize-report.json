@@ -1,0 +1,34 @@
+{
+ "coverage_years": [
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "total_rows_year_tables": 14636994,
+ "per_table_rows": {
+  "prescribers_by_provider_2013": 1049299,
+  "prescribers_by_provider_2014": 1072978,
+  "prescribers_by_provider_2015": 1102253,
+  "prescribers_by_provider_2016": 1131550,
+  "prescribers_by_provider_2017": 1162898,
+  "prescribers_by_provider_2018": 1204935,
+  "prescribers_by_provider_2019": 1240595,
+  "prescribers_by_provider_2020": 1255175,
+  "prescribers_by_provider_2021": 1287454,
+  "prescribers_by_provider_2022": 1332309,
+  "prescribers_by_provider_2023": 1380665,
+  "prescribers_by_provider_2024": 1416883
+ },
+ "sources_rows": 12,
+ "family_view": "prescribers_by_provider",
+ "finalized_utc": "2026-12-23T09:25:53Z"
+}
